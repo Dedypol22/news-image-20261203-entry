@@ -2,7 +2,7 @@
 ![rank](https://make.fun/badge/news-image-20261203/Dedypol22/news-image-20261203-entry/rank.svg)
 ![reward](https://make.fun/badge/news-image-20261203/Dedypol22/news-image-20261203-entry/reward.svg)
 
-# Thursday 3 December 2026: 31 stories, 12 regions, 15 drawn scenes — Kyiv counts 25 dead; 224 dead off Mauritania; November passes 2C
+# Thursday 3 December 2026: 35 dated stories, 12 regions, 15 drawn scenes, day timeline — Kyiv counts 25 dead; 224 dead off Mauritania; Kim wraps up Beijing visit
 
 One image summing up the world's news of Thursday 3 December 2026, for the
 make.fun competition
@@ -12,43 +12,53 @@ make.fun competition
 
 A navy-and-cream broadsheet dated Thursday 3 December 2026:
 
-- **Two hero stories** with drawn scenes: Kyiv counting 25 dead after
-  Wednesday night's strikes (Reuters + BBC, 3 Dec; the strikes fell on
-  2 Dec and the count was confirmed on the 3rd), and 224 dead with 171
-  saved from the boat that sank off Mauritania (Bargny official via BBC).
-- **15 drawn scenes** in all, among them November becoming the first month
-  above 2C (Copernicus via AP), Kim Jong Un leaving Beijing by train after
-  his first state visit (Yonhap + AP), Kim Keon Hee's 5-year term upheld
-  for 9 years in all (Reuters), Iran's claim that 5 tankers hit mines in
-  the Strait of Hormuz with Brent at $95.53 (Reuters), Houthi drone debris
-  hitting a Riyadh tower (Al Jazeera + Arab News), 20,000+ tents flooded
-  in Gaza (Reuters), the magnitude 5.3 Mackay quake (Geoscience
-  Australia), Europa Clipper's 20:14 UTC flyby (NASA), India's Rajya Sabha
-  voting on an 850-seat parliament (Reuters), Haiti's Carrefour operation
-  (France 24), the Borgu raids in Niger State (AFP), the UN famine warning
-  "flashing red" (Guterres), and the yen at 161.47 ahead of the
-  Katayama–Bessent call (Reuters).
-- **31 stories across 12 regions**, each checked against a named
-  source on 3 December 2026 and carrying a status chip — CONFIRMED,
-  OFFICIAL, REPORTED, CLAIM or DUE — so early claims never pose as
-  settled facts. Version 2 of this entry trades v1's denser ledger for
-  larger scenes and type that stay legible at thumbnail size.
-- **A "Thursday in numbers" strip, a schematic pin map, a UTC timeline,
-  and an "also on the day" ledger** grouped by region.
-- **An explicit date-check panel** keeping two earlier-news items off the
+- **Three hero stories** with drawn scenes: Kyiv counting 25 dead after
+  Wednesday night's strikes scarred the German embassy (BBC + Reuters,
+  3 Dec; the strikes fell on 2 Dec and the count was confirmed on the
+  3rd), 224 dead with 171 saved from the boat that capsized off
+  Mauritania (Bargny official via BBC), and November becoming the first
+  month above 2C (Copernicus via AP).
+- **15 drawn scenes** in all, among them Kim Jong Un wrapping up his
+  Beijing visit and heading home by train (Yonhap + AP), Kim Keon Hee's
+  5-year term upheld for 9 years in all (Reuters), Iran's claim that
+  mines hit tankers in the Strait of Hormuz with Brent at $95.53
+  (Reuters), intercepted missile debris hitting a Riyadh tower (Saudi
+  Civil Defence via Reuters), 20,000+ tents flooded in Gaza (Reuters),
+  the magnitude 5.3 Mackay quake (Geoscience Australia + ABC), Europa
+  Clipper's 20:14 UTC Earth skim (NASA JPL), India's Rajya Sabha voting
+  on an 850-seat parliament (Indian Express), Haiti deploying Salvadoran
+  troops to retake Carrefour (France 24), the Borgu raids in Niger State
+  (AFP), the UN famine warning "flashing red" (UN News), and the yen at
+  161.47 ahead of the Katayama–Bessent call (Reuters).
+- **35 dated stories across 12 regions** (Europe, East Asia, South Asia,
+  Southeast Asia, Oceania, the Middle East, West Africa, the Horn of
+  Africa, North America, Latin America, Space and the World), each
+  checked against a named source on 3 December 2026 and carrying a
+  status chip — CONFIRMED, OFFICIAL, REPORTED, CLAIM or DUE — so early
+  claims never pose as settled facts. Version 3 keeps v2's large type
+  and adds a prominent proportional UTC day timeline, dated anchors on
+  the drawn stories, and denser scenes that stay legible at thumbnail
+  size.
+- **A "Thursday in numbers" strip, a proportional UTC day timeline
+  (02:00 Seoul ruling to 20:14 Clipper flyby), a schematic pin map, and
+  a 20-item "and also" ledger** (stories 16–35), every item naming its
+  source.
+- **An explicit date-check strip** keeping earlier-news items off the
   day's ledger instead of dressing them as 3 December news.
 
 ## How it is built
 
 - `render.py` draws the page locally with Pillow and saves `entry.png` as
-  a 1024×1024 palette PNG (71,275 bytes). The drawing happens at build
-  time only.
+  a 1024×1024 PNG (223,954 bytes). It builds two candidates from the
+  same verified spec — a 31-story/10-region page and this
+  35-dated-story/12-region page — and keeps the stronger one; the
+  drawing happens at build time only.
 - `main.py` is standard-library only: it copies the bundled `entry.png`
   byte for byte to `/output/entry.png` (or `$MAKEFUN_OUTPUT_DIR/entry.png`
   when that variable is set), so two runs are byte-identical and no
   network is needed. Verified in a bare python3.13 venv without Pillow
   from a neutral working directory: both runs produced sha256
-  `51227480537418867cfb98ec066083c9a64dc7f2c5f6deb8d39e57d04dde5e4c`.
+  `d75eb6d41d35c46fef0ae36de2589b4f7d8f15370fe82974dae97beb1f2081dc`.
 
 Run it with:
 
