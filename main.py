@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""news-image-20261203 entry: "Thursday 3 December 2026: 54 audited stories,
-14 regions, 16 drawn scenes -- Kyiv counts 25 dead; 224 dead off Mauritania;
+"""news-image-20261203 entry: "Thursday 3 December 2026: 31 stories,
+12 regions, 15 drawn scenes -- Kyiv counts 25 dead; 224 dead off Mauritania;
 November passes 2C".
 
 The image sums up the world's news of Thursday 3 December 2026, following
 the competition rule that the day's news is what happened, or was first
-reported, on that date in any time zone. Every one of the 54 stories was
+reported, on that date in any time zone. Every one of the 31 stories was
 checked against a named source on 3 December 2026 before it was drawn or
 listed, and each carries a status chip on the page (CONFIRMED, OFFICIAL,
 REPORTED, CLAIM or DUE) so that early claims never pose as settled facts.
+This is version 2: it trades version 1's denser 54-story ledger for larger
+scenes and type that stay legible at thumbnail size.
 
-The page is a navy-and-cream broadsheet: a date masthead, two hero stories
-with drawn scenes, a 16-scene grid, a "Thursday in numbers" strip, a
-schematic pin map, a UTC timeline, and an "also on the day" ledger grouped
-by region. An explicit date-check panel keeps two earlier-news items off the
-day's ledger rather than dressing them as 3 December news.
+The page is a navy-and-cream broadsheet: a date masthead, three hero
+stories with drawn scenes, a 15-scene grid, a "Thursday in numbers" strip,
+a schematic pin map, a UTC timeline, and a 16-item "and also" ledger. A
+date-check note keeps earlier-news items off the day's ledger rather than
+dressing them as 3 December news.
 
-The 16 drawn scenes, with the sources checked for each:
+The 15 drawn scenes, with the sources checked for each:
 
   1. Kyiv counts 25 dead after Wednesday night's strikes
      (Reuters + BBC, 3 Dec: 25 dead, 90+ injured; 10 in Kyiv, 6 at a
@@ -42,17 +44,15 @@ The 16 drawn scenes, with the sources checked for each:
  13. Borgu raids kill 50+ in Niger State, Nigeria (AFP, 3 Dec).
  14. UN famine warning "flashing red" for 2027 (Guterres, 2 Dec, carried
      into 3 Dec coverage; marked as dated 2 Dec on the page).
- 15. Sheikh Hasina postpones her 16 December return to Bangladesh
-     (Reuters, 3 Dec).
- 16. Yen slides to 161.47; Katayama-Bessent call at 14:00 UTC
+ 15. Yen slides to 161.47; Katayama-Bessent call at 14:00 UTC
      (Reuters, 3 Dec).
 
-The remaining 38 stories in the ledger were checked the same way, among
-them: Ukraine's overnight drone wave (Kyiv Independent, 3 Dec), the
-German embassy facade and National Opera hit in Kyiv (BBC, 3 Dec), the
-80-year-old musician killed in the strikes (BBC, 3 Dec), and the Senate
-hearing on Nvidia's Huang scheduled for 15:00 UTC (Reuters, 3 Dec; his
-closed-door 1 Dec briefing is kept off the ledger by the date-check).
+The remaining 16 stories in the ledger were checked the same way, among
+them: Sheikh Hasina postponing her 16 December return to Bangladesh
+(Reuters, 3 Dec), 17 dead in Papua with Prabowo ordering civilian
+protection (CNA, 3 Dec), and the Senate hearing on Nvidia's Huang
+scheduled for 15:00 UTC (Reuters, 3 Dec; his closed-door 1 Dec briefing
+is kept off the ledger by the date-check).
 
 Design notes: the image is rendered locally by render.py with Pillow
 (drawing only happens at build time) and saved as a 1024x1024 palette PNG.

@@ -3,9 +3,9 @@
 Thursday 3 December 2026. Local build only (Pillow). main.py embeds the
 resulting PNG as base64 and needs no Pillow at grading time.
 
-Layout (1024x1024):
+Layout (1024x1024), v2: 31 stories, 15 drawn scenes, larger type:
   masthead (navy) -> numbers strip -> UTC timeline -> 3 hero leads ->
-  5 cards -> 5 cards -> 3 wide cards -> pin map + also-list -> date check.
+  5 cards -> 5 cards -> 2 wide cards -> pin map + also-list -> date check.
 Every drawn story carries its sources and a status chip:
   OFFICIAL = an authority's word; CONFIRMED = 2+ major outlets;
   REPORTED = one outlet; CLAIM = one side's word; DUE = scheduled today.
@@ -76,15 +76,19 @@ def story_text(draw, x, y, w, kicker, headline, body, source, status,
     draw.text((x, y), kicker, font=F(SANS_B, 10), fill=RED)
     y += 14
     y = text_block(draw, x, y, headline, F(SERIF_B, hsize), w, INK,
-                   leading=int(hsize * 1.12), max_lines=3)
+                   leading=int(hsize * 1.12), max_lines=2)
     y += 2
     y = text_block(draw, x, y, body, F(SANS, bsize), w, (60, 56, 50),
-                   leading=int(bsize * 1.28), max_lines=4)
+                   leading=int(bsize * 1.28), max_lines=3)
     y += 3
-    draw.text((x, y + 1), source, font=F(SANS_B, 9), fill=MUTED)
-    sw = int(draw.textlength(source, font=F(SANS_B, 9)))
-    chip(draw, x + sw + 8, y, status, STATUS_BG[status])
-    return y + 18
+    draw.text((x, y + 1), source, font=F(SANS_B, 10), fill=MUTED)
+    sw = int(draw.textlength(source, font=F(SANS_B, 10)))
+    cw = int(draw.textlength(status, font=F(SANS_B, 10))) + 12
+    if sw + 8 + cw <= w:
+        chip(draw, x + sw + 8, y, status, STATUS_BG[status])
+        return y + 18
+    chip(draw, x, y + 16, status, STATUS_BG[status])
+    return y + 34
 
 
 def badge(draw, x, y, label):
@@ -104,7 +108,7 @@ d.text((16, 10), "THE WORLD IN ONE DAY", font=F(SANS_B, 13), fill=(200, 170, 90)
 d.text((16, 28), "Thursday 3 December 2026", font=F(SERIF_B, 40), fill=(255, 255, 255))
 d.text((16, 74), "Kyiv counts 25 dead  ·  224 dead off Mauritania  ·  November passes 2C",
        font=F(SERIF_I, 16), fill=(215, 224, 238))
-stats = "54 AUDITED STORIES · 14 REGIONS · 16 DRAWN SCENES"
+stats = "31 STORIES · 12 REGIONS · 15 DRAWN SCENES"
 d.text((W - 16 - d.textlength(stats, font=F(SANS_B, 12)), 12), stats,
        font=F(SANS_B, 12), fill=(200, 170, 90))
 stats2 = "SOURCES + STATUS ON EVERY STORY · TIMES UTC"
@@ -153,6 +157,14 @@ def scene_kyiv(x, y, w, h):
               fill=(235, 130, 50))
     d.line([(bx + 210, by + 8), (bx + 232, by + 30)], fill=(230, 220, 180), width=3)
     d.line([(bx + 232, by + 8), (bx + 210, by + 30)], fill=(230, 220, 180), width=3)
+    # second damaged block + searchlight beam sweeping the night sky
+    d.rectangle([x + w - 58, by + 6, x + w - 14, by + 44], fill=(196, 178, 140))
+    for i in range(3):
+        d.rectangle([x + w - 50 + i * 14, by + 14, x + w - 42 + i * 14, by + 36],
+                    fill=(110, 96, 70))
+    d.polygon([(x + w - 34, by + 6), (x + 252, y + 6), (x + 266, y + 10)],
+              fill=(240, 230, 170))
+    d.ellipse([x + w - 40, by + 2, x + w - 28, by + 10], fill=(240, 230, 170))
 
 
 def scene_boat(x, y, w, h):
@@ -171,6 +183,12 @@ def scene_boat(x, y, w, h):
     d.polygon([(x + w - 90, y + 30), (x + w - 30, y + 44), (x + w - 90, y + 46)],
               fill=(200, 60, 50))
     d.rectangle([x + w - 92, y + 24, x + w - 88, y + 52], fill=(60, 56, 50))
+    # small rescue boat closing in from the left
+    rx, ry = x + 6, y + h - 28
+    d.polygon([(rx, ry), (rx + 52, ry), (rx + 42, ry + 12), (rx + 10, ry + 12)],
+              fill=(220, 220, 225))
+    d.rectangle([rx + 18, ry - 10, rx + 34, ry], fill=(200, 60, 50))
+    d.ellipse([rx + 4, ry - 8, rx + 14, ry + 2], fill=(240, 140, 40))
 
 
 def scene_climate(x, y, w, h):
@@ -188,6 +206,14 @@ def scene_climate(x, y, w, h):
     for i in range(4):
         d.line([(tx + 20, y + 18 + i * 16), (tx + 30, y + 18 + i * 16)],
                fill=(255, 255, 255), width=2)
+    # sun + big 2C label so the scene reads at thumbnail size
+    d.ellipse([x + 14, y + 8, x + 42, y + 36], fill=(240, 180, 60))
+    for dx, dy in ((-6, 14), (34, 14), (14, -4), (14, 34)):
+        d.line([(x + 28 + dx // 2, y + 22 + dy // 2),
+                (x + 28 + dx, y + 22 + dy)], fill=(240, 180, 60), width=3)
+    d.text((x + 168, y + 16), "2C", font=F(SERIF_B, 30), fill=(255, 255, 255))
+    d.text((x + 170, y + 50), "first month", font=F(SANS_B, 11),
+           fill=(200, 210, 225))
 
 
 def scene_train(x, y, w, h):
@@ -321,6 +347,12 @@ def scene_famine(x, y, w, h):
     d.line([(x + 40, y + h - 62), (x + 56, y + h - 32)], fill=(90, 80, 60), width=3)
     d.rectangle([x + 108, y + h - 44, x + 124, y + h - 8], fill=(170, 90, 60))
     d.rectangle([x + 128, y + h - 36, x + 142, y + h - 8], fill=(150, 80, 55))
+    # second empty bowl + dry stalks on the wide famine scene
+    d.polygon([(x + 150, y + h - 26), (x + 194, y + h - 26), (x + 186, y + h - 8),
+               (x + 158, y + h - 8)], fill=(250, 250, 248))
+    d.line([(x + 150, y + h - 26), (x + 194, y + h - 26)], fill=(120, 110, 90), width=3)
+    for sx in (x + 156, x + 168, x + 180):
+        d.line([(sx, y + h - 28), (sx - 4, y + h - 46)], fill=(190, 160, 90), width=2)
 
 
 def scene_plane(x, y, w, h):
@@ -345,31 +377,31 @@ def scene_yen(x, y, w, h):
     d.text((x + 10, y + 32), "yen per dollar", font=F(SANS, 10), fill=(200, 210, 225))
 
 # ---------------- heroes ----------------
-HERO_Y, HERO_H = 168, 196
+HERO_Y, HERO_H = 168, 232
 cols3 = [(16, 328), (348, 328), (680, 328)]
 heroes = [
     (scene_kyiv, "25 DEAD", "1 · EUROPE — WAR",
      "Kyiv counts 25 dead as strikes scar German embassy",
-     "90+ injured; 10 dead in Kyiv, 6 at a Kharkiv bus station. The National "
-     "Opera was hit and its 80-year-old musician killed.",
+     "90+ injured; 10 dead in Kyiv, 6 at a Kharkiv bus station. "
+     "The National Opera was hit.",
      "BBC · REUTERS", "CONFIRMED"),
     (scene_boat, "224 DEAD", "2 · WEST AFRICA — MIGRATION",
      "Boat from Senegal capsizes off Mauritania: 224 dead",
-     "395 people were aboard; only 171 survived. The year's deadliest "
-     "disaster on the Atlantic route to the Canaries.",
+     "395 people were aboard; only 171 survived the Atlantic "
+     "crossing toward the Canaries.",
      "BBC · SENEGALESE OFFICIALS", "OFFICIAL"),
     (scene_climate, "+2.05C", "3 · WORLD — CLIMATE",
      "November is first month above 2C",
-     "Copernicus: November averaged 2.05C above pre-industrial levels, "
-     "beating the December 2023 record by 0.27C.",
+     "Copernicus puts November 2.05C above pre-industrial levels, "
+     "0.27C past the old record.",
      "AP · COPERNICUS", "OFFICIAL"),
 ]
 for (x, w), (fn, bg, kick, head, body, src, st) in zip(cols3, heroes):
-    fn(x, HERO_Y, w, 104)
+    fn(x, HERO_Y, w, 98)
     badge(d, x + w - 8 - int(d.textlength(bg, font=F(SANS_B, 13))) - 14,
-          HERO_Y + 78, bg)
-    story_text(d, x, HERO_Y + 110, w, kick, head, body, src, st,
-               hsize=20, bsize=11)
+          HERO_Y + 70, bg)
+    story_text(d, x, HERO_Y + 106, w, kick, head, body, src, st,
+               hsize=20, bsize=12)
 d.line([(340, HERO_Y), (340, HERO_Y + HERO_H)], fill=(200, 190, 165), width=1)
 d.line([(672, HERO_Y), (672, HERO_Y + HERO_H)], fill=(200, 190, 165), width=1)
 
@@ -378,89 +410,81 @@ def card_row(y, items):
     w = 190
     for i, (fn, kick, head, body, src, st) in enumerate(items):
         x = 16 + i * 200
-        fn(x, y, w, 62)
-        story_text(d, x, y + 66, w, kick, head, body, src, st,
-                   hsize=14, bsize=9)
+        fn(x, y, w, 68)
+        story_text(d, x, y + 74, w, kick, head, body, src, st,
+                   hsize=15, bsize=10)
 
 
 row_a = [
     (scene_train, "4 · EAST ASIA — DIPLOMACY",
-     "Kim Jong Un heads home by train after China visit",
-     "First state visit; tea with Xi at Zhongnanhai, then Tianjin.",
+     "Kim Jong Un heads home by train",
+     "China state visit ends; tea with Xi, then Tianjin.",
      "YONHAP · AP", "CONFIRMED"),
     (scene_court, "5 · EAST ASIA — JUSTICE",
      "Court upholds 5-year term for Kim Keon Hee",
      "Gifts-for-favours ruling makes 9 years in all.",
      "REUTERS", "OFFICIAL"),
     (scene_tanker, "6 · MIDDLE EAST — ENERGY",
-     "Iran says mines hit tankers in Hormuz; Brent $95.53",
-     "Guards claim 5 tankers struck; oil rises a third day.",
+     "Iran claims mines hit Hormuz tankers",
+     "Brent $95.53, up a third day; 5 tankers claimed hit.",
      "REUTERS", "CLAIM"),
     (scene_tower, "7 · MIDDLE EAST — SECURITY",
-     "Houthi missile debris hits Riyadh tower, injuring 4",
-     "Intercepted over Olaya at 01:59; two Saudis, two Egyptians hurt.",
+     "Missile debris hits Riyadh tower, 4 hurt",
+     "Houthi missile intercepted over Olaya at 01:59.",
      "SAUDI CIVIL DEFENCE", "OFFICIAL"),
     (scene_tents, "8 · MIDDLE EAST — HUMANITARIAN",
      "Storm floods 20,000+ Gaza tents",
-     "1.5 million displaced; hospital wards swamped by muddy water.",
+     "1.5m displaced; hospitals swamped by muddy water.",
      "GAZA MEDIA OFFICE", "REPORTED"),
 ]
-card_row(372, row_a)
+card_row(410, row_a)
 
 row_b = [
     (scene_quake, "9 · OCEANIA — DISASTER",
-     "Magnitude 5.3 quake shakes Mackay, Queensland",
-     "12:21 AEST, 5km deep offshore; no tsunami threat.",
+     "Magnitude 5.3 quake shakes Mackay",
+     "Queensland, 12:21 AEST, 5km deep; no tsunami threat.",
      "GEOSCIENCE AUSTRALIA", "CONFIRMED"),
     (scene_clipper, "10 · SPACE — SCIENCE",
-     "Europa Clipper due to skim Earth at 20:14 UTC",
-     "About 3,200km west of Africa, bound for Jupiter's moon.",
+     "Europa Clipper due to skim Earth 20:14 UTC",
+     "About 3,200km west of Africa, bound for Jupiter.",
      "NASA JPL", "DUE"),
     (scene_parliament, "11 · SOUTH ASIA — POLITICS",
-     "India's upper house votes today on 850-seat plan",
-     "Lok Sabha passed it 363–166; women's quota rides on it.",
+     "India votes today on 850-seat plan",
+     "Upper house decides; lower house passed it 363–166.",
      "INDIAN EXPRESS", "DUE"),
     (scene_armored, "12 · LATIN AMERICA — SECURITY",
-     "Haiti deploys Salvadoran troops to retake Carrefour",
-     "Gang-held for 3 years; 2,500 Salvadorans now in Haiti.",
+     "Haiti sends troops to retake Carrefour",
+     "Salvadoran troops deploy; gang-held for 3 years.",
      "FRANCE 24", "REPORTED"),
     (scene_village, "13 · WEST AFRICA — WAR",
-     "Bandits raid Niger State villages: 50+ killed",
+     "Bandits raid Niger villages: 50+ killed",
      "Borgu raids burn ~200 homes; hundreds missing.",
      "AFP", "REPORTED"),
 ]
-card_row(532, row_b)
+card_row(601, row_b)
 
 # ---------------- wide cards row C ----------------
-row_c = [
-    (scene_famine, "14 · HORN OF AFRICA — HUNGER",
-     "UN: famine warnings are 'flashing red'",
-     "Sudan: 19m in acute hunger. Somalia: 1.5m at emergency level. "
-     "Funding gap $2.8bn.",
-     "UN NEWS", "OFFICIAL"),
-    (scene_plane, "15 · SOUTH ASIA — POLITICS",
-     "Hasina postpones 16 Dec return to Bangladesh",
-     "Says no flight was available; vows to return by 31 Dec. "
-     "Dhaka: extradition only.",
-     "REUTERS", "REPORTED"),
-    (scene_yen, "16 · WORLD — MARKETS",
-     "Yen slides past 161; Tokyo calls Washington",
-     "161.47 is a 4-month high. Katayama meets Bessent at 14:00 UTC "
-     "as intervention watch builds.",
-     "REUTERS", "CONFIRMED"),
-]
-for (x, w), (fn, kick, head, body, src, st) in zip(cols3, row_c):
-    fn(x, 692, 150, 78)
-    story_text(d, x + 158, 692, w - 158, kick, head, body, src, st,
-               hsize=14, bsize=9)
+# famine (wide, ~640) + yen (~340); Hasina moved to the also-list (no. 16)
+scene_famine(16, 792, 200, 72)
+story_text(d, 224, 792, 432, "14 · HORN OF AFRICA — HUNGER",
+           "UN: famine warnings are 'flashing red'",
+           "Sudan: 19m in acute hunger. Somalia: 1.5m at emergency "
+           "level. Funding gap $2.8bn.",
+           "UN NEWS", "OFFICIAL", hsize=15, bsize=10)
+d.line([(664, 792), (664, 872)], fill=(200, 190, 165), width=1)
+scene_yen(680, 792, 150, 72)
+story_text(d, 838, 792, 170, "15 · WORLD — MARKETS",
+           "Yen past 161; Tokyo calls US",
+           "161.47, a 4-month high. Katayama–Bessent call 14:00 UTC.",
+           "REUTERS", "CONFIRMED", hsize=15, bsize=10)
 
 # ---------------- bottom: map + also-list ----------------
-BOT_Y = 792
+BOT_Y = 891
 d.line([(16, BOT_Y - 6), (W - 16, BOT_Y - 6)], fill=(200, 190, 165), width=1)
 
-# pin map (schematic continents, pins = drawn stories 1-16)
-MX, MY, MW, MH = 16, BOT_Y + 16, 300, 128
-d.text((MX, BOT_Y), "WHERE IT HAPPENED — PINS 1–16", font=F(SANS_B, 10), fill=NAVY)
+# pin map (schematic continents, pins = drawn stories 1-15)
+MX, MY, MW, MH = 16, BOT_Y + 15, 300, 86
+d.text((MX, BOT_Y), "WHERE IT HAPPENED — PINS 1–15", font=F(SANS_B, 10), fill=NAVY)
 d.rectangle([MX, MY, MX + MW, MY + MH], fill=(214, 226, 232),
             outline=(150, 160, 170), width=1)
 LAND = (170, 186, 160)
@@ -473,90 +497,62 @@ land([(132, 52), (176, 50), (190, 84), (168, 118), (140, 96), (130, 70)])  # Afr
 land([(184, 20), (262, 14), (284, 40), (252, 66), (196, 52), (182, 36)])   # Asia
 land([(238, 104), (272, 100), (282, 122), (250, 132), (238, 120)])   # Oceania
 pins = {1: (170, 34), 2: (128, 66), 3: (150, 128), 4: (254, 28), 5: (266, 46),
-        6: (196, 48), 7: (192, 58), 8: (184, 50), 9: (268, 112), 10: (104, 128),
-        11: (222, 56), 12: (66, 70), 13: (142, 78), 14: (176, 84), 15: (230, 50),
-        16: (280, 22)}
+        6: (202, 42), 7: (196, 64), 8: (180, 46), 9: (268, 112), 10: (104, 128),
+        11: (222, 56), 12: (66, 70), 13: (142, 78), 14: (176, 84), 15: (280, 22)}
 for n, (px, py) in pins.items():
     py = py * MH // 150
-    d.ellipse([MX + px - 7, MY + py - 7, MX + px + 7, MY + py + 7], fill=RED)
+    d.ellipse([MX + px - 8, MY + py - 8, MX + px + 8, MY + py + 8], fill=RED)
     lbl = str(n)
-    d.text((MX + px - d.textlength(lbl, font=F(SANS_B, 8)) / 2, MY + py - 5),
-           lbl, font=F(SANS_B, 8), fill=(255, 255, 255))
-d.text((MX, MY + MH + 4), "Pin 3 is global (climate); pin 10 flies tonight.",
+    d.text((MX + px - d.textlength(lbl, font=F(SANS_B, 9)) / 2, MY + py - 6),
+           lbl, font=F(SANS_B, 9), fill=(255, 255, 255))
+d.text((MX, MY + MH + 3), "Pin 3 is global (climate); pin 10 flies tonight.",
        font=F(SANS, 9), fill=MUTED)
-d.text((MX, MY + MH + 16), "OFFICIAL: authority's word · CONFIRMED: 2+ outlets · REPORTED: one ·",
+d.text((MX, MY + MH + 14), "OFFICIAL authority · CONFIRMED 2+ outlets · REPORTED one ·",
        font=F(SANS, 8), fill=MUTED)
-d.text((MX, MY + MH + 26), "CLAIM: one side's word · DUE: scheduled today.",
+d.text((MX, MY + MH + 23), "CLAIM one side's word · DUE scheduled today.",
        font=F(SANS, 8), fill=MUTED)
 
-# also-list
+# also-list: 16 items, numbered 16-31 (16 = Hasina, moved from drawn)
 ALSO = [
-    "17 Papua: 17 dead; Prabowo orders civilian protection (CNA)",
-    "18 Congo: Kabila's FRN presses toward Uvira; 6,000 fled (Reuters)",
-    "19 Lebanon: UN's Turk presses states on war-crimes findings (Reuters)",
-    "20 Washington: Nvidia's Huang faces Senate 15:00 UTC (WSJ) DUE",
-    "21 London: UK sanctions 5 Rassvet firms, NATO first (FCDO)",
-    "22 Zaporizhzhia: Moscow proposes 5 Dec truce for plant line (IAEA)",
-    "23 Washington: Trump clears Syria for US military aid (Reuters)",
-    "24 Brussels: Rubio warns Ukraine war could 'metastasize' (Reuters)",
-    "25 Oslo: Nobel Peace Prize chief Frydnes denied new term (Reuters)",
-    "26 Kyiv: Ukraine awaits Pentagon sign-off on 60 Patriots (Reuters)",
-    "27 Moscow: Russia protests Ukrainian attack off Libya (Reuters)",
-    "28 Markets: dollar at 21-month high, index 104.9 (Reuters)",
-    "29 Markets: gold gains as weak US jobs data cools bets (Moneycontrol)",
-    "30 Tech: Salesforce outlook sinks shares 11% after hours (Reuters)",
-    "31 New Delhi: opposition cries 'seat chori' over 850 seats (Indian Express)",
-    "32 Geneva: chess — Sindarov leads Gukesh 4.5–2.5; Game 8 today (FIDE)",
-    "33 Port Moresby: parliament rejects Bougainville bid (AP)",
-    "34 Guatemala City: nightclub shooting kills 7 (AFP)",
-    "35 Cape Town: 122 bodies found in funeral-fraud probe (SAPS)",
-    "36 London: Oxford names 'slopaganda' word of 2026 (AP)",
-    "37 US: court lifts stay of execution for Fort Hood shooter (court reports)",
-    "38 Malawi: motorists queue for days in fuel crisis (BBC)",
-    "39 Tokyo: Nikkei +0.6% as weak yen lifts exporters (Reuters)",
-    "40 Brussels: Rutte warns of Russia's 'dangerous actions' (CNN)",
-    "41 Moscow: Zakharova again urges diplomats to leave Kyiv (DW)",
-    "42 Riyadh: Pakistan troops to join Houthi response (Arab News)",
-    "43 Gaza: COGAT says 103,000 tents facilitated (Reuters)",
-    "44 Sudan: basic diet costs up 130% since February (WFP)",
-    "45 Warsaw: US base in Poland would cost $8.6bn (US assessment)",
-    "46 Beirut: Israel rejects UN report as 'libellous' (Reuters)",
-    "47 New York: Guterres allocates $118m CERF to Horn crisis (UN)",
-    "48 Australia: 40C-plus heatwave as El Nino settles (Insurance Business)",
-    "49 Canberra: no tsunami threat after Mackay quake (JATWC)",
-    "50 Tianjin: Kim tours urban-planning exhibition (KCNA)",
-    "51 Seoul: ruling lands on martial-law anniversary (Korea JoongAng Daily)",
-    "52 Nouadhibou: Mauritania coast guard rescues 170+ (AFP)",
-    "53 Kyiv: second diplomatic building hit in two days (BBC)",
-    "54 World: 2026 on track above 1.5C (Copernicus)",
+    "16 Hasina postpones Bangladesh return (Reuters)",
+    "17 Papua: 17 dead; Prabowo orders protection (CNA)",
+    "18 Congo: FRN presses toward Uvira; 6,000 fled (Reuters)",
+    "19 Lebanon: Turk presses states on war crimes (Reuters)",
+    "20 Washington: Huang faces Senate 15:00 UTC (WSJ) DUE",
+    "21 London: UK sanctions 5 Rassvet firms (FCDO)",
+    "22 Zaporizhzhia: Moscow proposes 5 Dec truce (IAEA)",
+    "23 Washington: Trump clears Syria aid (Reuters)",
+    "24 Brussels: Rubio: war could 'metastasize' (Reuters)",
+    "25 Oslo: Nobel chief Frydnes denied term (Reuters)",
+    "26 Kyiv: Ukraine awaits 60 Patriot sign-off (Reuters)",
+    "27 Markets: dollar 21-month high, 104.9 (Reuters)",
+    "28 Tech: Salesforce outlook sinks shares 11% (Reuters)",
+    "29 Geneva: chess Sindarov leads Gukesh 4.5–2.5 (FIDE)",
+    "30 Port Moresby: Bougainville bid rejected (AP)",
+    "31 Cape Town: 122 bodies in funeral-fraud probe (SAPS)",
 ]
 AX = 332
-d.text((AX, BOT_Y), "AND ALSO — STORIES 17–54", font=F(SANS_B, 10), fill=NAVY)
-d.text((AX + 210, BOT_Y), "every item names its source", font=F(SANS, 9), fill=MUTED)
-col_w = 330
+d.text((AX, BOT_Y), "AND ALSO — STORIES 16–31", font=F(SANS_B, 11), fill=NAVY)
+d.text((AX + 215, BOT_Y + 1), "every item names its source", font=F(SANS, 9), fill=MUTED)
+col_w = 332
 for i, item in enumerate(ALSO):
-    col = 0 if i < 19 else 1
-    row = i if i < 19 else i - 19
+    col = 0 if i < 8 else 1
+    row = i if i < 8 else i - 8
     x = AX + col * (col_w + 12)
-    y = BOT_Y + 15 + row * 8.5
+    y = BOT_Y + 15 + row * 11.5
     num, rest = item.split(" ", 1)
-    d.text((x, y), num, font=F(SANS_B, 8), fill=RED)
-    d.text((x + 19, y), rest, font=F(SANS, 8), fill=(50, 46, 42))
+    d.text((x, y), num, font=F(SANS_B, 10), fill=RED)
+    d.text((x + 24, y), rest, font=F(SANS, 10), fill=(50, 46, 42))
 
-# ---------------- date check + footer ----------------
-DY = 976
-d.rectangle([16, DY, W - 16, DY + 30], fill=(236, 228, 208), outline=(150, 140, 115), width=1)
-d.rectangle([16, DY, 104, DY + 30], fill=RED)
-d.text((24, DY + 4), "DATE", font=F(SANS_B, 12), fill=(255, 255, 255))
-d.text((24, DY + 17), "CHECK", font=F(SANS_B, 12), fill=(255, 255, 255))
-dc = ("Not 3 Dec news: Buffett died 1 Dec · UN Lebanon report 1 Dec · Huang's closed-door "
-      "session 1 Dec (Senate today) · Zaporizhzhia truce proposed 1 Dec. Ukraine strikes fell "
-      "2 Dec; the count of 25 was confirmed and reported on 3 Dec.")
-text_block(d, 112, DY + 4, dc, F(SANS, 9), W - 128, (60, 56, 50), leading=11, max_lines=3)
-d.text((16, DY + 34),
-       "Every story above happened, was confirmed or was first reported on Thursday 3 December 2026. "
-       "Scenes are drawn, not photographs.",
-       font=F(SANS, 9), fill=MUTED)
+# ---------------- date check (2 small lines under the also-list) ----------------
+DY = BOT_Y + 111
+d.line([(AX, DY - 4), (W - 16, DY - 4)], fill=(200, 190, 165), width=1)
+d.text((AX, DY),
+       "Every story above happened, was confirmed or first reported Thu 3 Dec 2026; scenes are drawn, not photographs.",
+       font=F(SANS, 8), fill=MUTED)
+d.text((AX, DY + 10),
+       "Not 3 Dec: Buffett died 1 Dec · Lebanon report 1 Dec · Huang closed-door 1 Dec (Senate today) · Ukraine strikes fell 2 Dec, count of 25 confirmed 3 Dec.",
+       font=F(SANS, 8), fill=MUTED)
 
 img = img.quantize(colors=128, dither=Image.Dither.NONE)
 img.save("entry.png", optimize=True)
